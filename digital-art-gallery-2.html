@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ArtVault — Digital Art Gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0908;--bg2:#111009;--bg3:#1a1815;
+  --border:#2a2720;--border2:#3a3530;
+  --text:#e8e0d4;--muted:#7a7060;
+  --accent:#e8a020;--glow:rgba(232,160,32,0.12);
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Crimson Pro',serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* HEADER */
+header{position:fixed;top:0;left:0;right:0;z-index:200;height:64px;background:rgba(10,9,8,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 40px;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:0.15em;}
+.logo span{color:var(--accent);}
+.header-right{display:flex;align-items:center;gap:12px;}
+.count-badge{font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);letter-spacing:0.1em;}
+.add-btn{padding:8px 20px;background:var(--accent);color:var(--bg);border:none;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:background 0.2s;white-space:nowrap;}
+.add-btn:hover{background:#f0b030;}
+
+/* LANG SWITCHER */
+.lang-switcher{position:relative;}
+.lang-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;background:none;border:1px solid var(--border2);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.1em;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.lang-btn:hover{color:var(--text);border-color:var(--accent);}
+.lang-arrow{font-size:0.5rem;transition:transform 0.2s;display:inline-block;}
+.lang-switcher.open .lang-arrow{transform:rotate(180deg);}
+.lang-dropdown{position:absolute;top:calc(100% + 6px);right:0;background:var(--bg2);border:1px solid var(--border2);min-width:190px;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,0.7);flex-direction:column;display:none;}
+.lang-switcher.open .lang-dropdown{display:flex;}
+.lang-opt{display:flex;align-items:center;gap:10px;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:background 0.15s,color 0.15s;}
+.lang-opt:hover{background:var(--glow);color:var(--text);}
+.lang-opt.active{color:var(--accent);}
+.lang-opt-flag{font-size:1rem;min-width:1.4rem;}
+.lang-opt-name{flex:1;}
+.lang-opt-native{font-size:0.6rem;opacity:0.45;}
+
+/* HERO */
+#hero{margin-top:64px;padding:80px 40px 64px;position:relative;border-bottom:1px solid var(--border);overflow:hidden;}
+#hero::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.hero-label{font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,8vw,7rem);line-height:0.92;letter-spacing:0.04em;}
+.hero-title em{color:var(--accent);font-style:normal;}
+.hero-sub{margin-top:20px;font-size:1.05rem;font-weight:300;color:var(--muted);max-width:460px;line-height:1.6;}
+.hero-deco{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;opacity:0.12;}
+.hero-deco span{display:block;height:1px;background:var(--accent);animation:lp 3s ease-in-out infinite;}
+.hero-deco span:nth-child(1){width:120px;}.hero-deco span:nth-child(2){width:80px;animation-delay:.3s;}.hero-deco span:nth-child(3){width:160px;animation-delay:.6s;}.hero-deco span:nth-child(4){width:60px;animation-delay:.9s;}.hero-deco span:nth-child(5){width:100px;animation-delay:1.2s;}
+@keyframes lp{0%,100%{opacity:.3;}50%{opacity:1;}}
+
+/* FILTERS */
+#filters{position:sticky;top:64px;z-index:100;background:rgba(10,9,8,0.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;overflow-x:auto;}
+#filters::-webkit-scrollbar{height:0;}
+.filter-btn{padding:16px 18px;background:none;border:none;border-bottom:2px solid transparent;font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap;transition:color 0.2s,border-color 0.2s;}
+.filter-btn:hover{color:var(--text);}
+.filter-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* GRID */
+#main{padding:48px 40px 80px;max-width:1600px;margin:0 auto;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px;}
+
+/* CARD */
+.card{position:relative;background:var(--bg2);overflow:hidden;cursor:pointer;border:1px solid var(--border);transition:border-color 0.3s;animation:cardIn 0.4s ease both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.card:hover{border-color:var(--border2);}
+.card:hover .card-img{transform:scale(1.04);}
+.card:hover .card-overlay{opacity:1;}
+.card-thumb{aspect-ratio:4/3;overflow:hidden;position:relative;background:var(--bg3);}
+.card-img{width:100%;height:100%;object-fit:cover;transition:transform 0.6s ease;display:block;}
+.card-noimg{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:0.7rem;}
+.card-noimg .ni{font-size:2.5rem;opacity:0.2;}
+.card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,9,8,0.85) 0%,transparent 55%);opacity:0;transition:opacity 0.3s;display:flex;align-items:flex-end;padding:16px;}
+.card-hint{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);}
+.ref-badge{position:absolute;top:12px;left:12px;padding:4px 10px;font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;border-radius:2px;background:rgba(10,9,8,0.8);backdrop-filter:blur(4px);border:1px solid;}
+.ref-badge.anime{color:#a0c8ff;border-color:rgba(160,200,255,0.3);}
+.ref-badge.manga{color:#a0ffb8;border-color:rgba(160,255,184,0.3);}
+.ref-badge.film{color:#ffa0a0;border-color:rgba(255,160,160,0.3);}
+.ref-badge.comic{color:#ffcc80;border-color:rgba(255,204,128,0.3);}
+.ref-badge.game{color:#d4a0ff;border-color:rgba(212,160,255,0.3);}
+.ref-badge.original{color:#80d4ff;border-color:rgba(128,212,255,0.3);}
+.ref-badge.other{color:var(--muted);border-color:var(--border);}
+.card-body{padding:16px 18px 18px;}
+.card-title{font-family:'Crimson Pro',serif;font-size:1.15rem;font-weight:400;line-height:1.2;margin-bottom:6px;}
+.card-ref{font-size:0.82rem;font-style:italic;color:var(--muted);margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-divider{height:1px;background:var(--border);margin-bottom:12px;}
+.card-artist-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.artist-name{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;}
+.artist-links{display:flex;gap:6px;}
+.artist-link{padding:4px 8px;border:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:0.6rem;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:color 0.2s,border-color 0.2s;}
+.artist-link:hover{color:var(--accent);border-color:var(--accent);}
+
+/* EMPTY */
+.empty-state{grid-column:1/-1;padding:80px 40px;text-align:center;border:1px dashed var(--border);}
+.empty-state .es-i{font-size:3rem;opacity:0.2;margin-bottom:16px;}
+.empty-state h3{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:0.1em;color:var(--muted);}
+.empty-state p{margin-top:8px;font-size:0.9rem;color:var(--muted);opacity:0.6;}
+
+/* LIGHTBOX */
+#lightbox{position:fixed;inset:0;z-index:500;background:rgba(10,9,8,0.97);backdrop-filter:blur(24px);display:none;align-items:center;justify-content:center;}
+#lightbox.open{display:flex;}
+.lb-wrap{display:flex;max-width:1200px;width:95vw;max-height:92vh;border:1px solid var(--border2);background:var(--bg2);overflow:hidden;animation:pop 0.3s ease;position:relative;}
+@keyframes pop{from{opacity:0;transform:scale(0.96);}to{opacity:1;transform:scale(1);}}
+.lb-img-side{flex:1;min-width:0;background:var(--bg3);display:flex;align-items:center;justify-content:center;position:relative;}
+.lb-img-side img{max-width:100%;max-height:92vh;object-fit:contain;display:block;}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;background:rgba(10,9,8,0.7);border:1px solid var(--border2);color:var(--text);font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background 0.2s;}
+.lb-nav:hover{background:var(--glow);border-color:var(--accent);}
+.lb-prev{left:12px;}.lb-next{right:12px;}
+.lb-info{width:300px;flex-shrink:0;padding:32px 28px;border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;gap:24px;}
+.lb-close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--border2);color:var(--muted);font-size:1rem;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;transition:all 0.2s;}
+.lb-close:hover{color:var(--text);border-color:var(--text);}
+.lb-sec{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+.lb-title-text{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:0.06em;line-height:1;}
+.lb-desc-text{font-size:0.92rem;color:var(--muted);margin-top:8px;line-height:1.6;}
+.lb-cat-tag{display:inline-block;padding:5px 12px;border:1px solid;font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;}
+.lb-ref-text{font-size:0.9rem;font-style:italic;color:var(--muted);margin-top:6px;}
+.lb-artist-block{padding:14px;border:1px solid var(--border);background:var(--bg3);}
+.lb-artist-name{font-family:'JetBrains Mono',monospace;font-size:0.8rem;letter-spacing:0.08em;margin-bottom:10px;}
+.lb-links{display:flex;flex-direction:column;gap:6px;}
+.lb-link{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);background:var(--bg2);color:var(--muted);text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:0.68rem;transition:all 0.2s;}
+.lb-link:hover{color:var(--accent);border-color:var(--accent);background:var(--glow);}
+.lb-counter{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--muted);padding-top:8px;border-top:1px solid var(--border);}
+
+/* MODAL */
+#modal{position:fixed;inset:0;z-index:600;background:rgba(10,9,8,0.97);backdrop-filter:blur(20px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:32px 24px;}
+#modal.open{display:flex;}
+.modal-box{width:100%;max-width:600px;border:1px solid var(--border2);background:var(--bg2);padding:40px;animation:pop 0.3s ease;margin:auto;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:0.1em;margin-bottom:32px;}
+.modal-title span{color:var(--accent);}
+.form-group{margin-bottom:20px;}
+.form-label{display:block;font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.req{color:var(--accent);}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 14px;font-family:'Crimson Pro',serif;font-size:1rem;outline:none;transition:border-color 0.2s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);}
+.form-select{appearance:none;cursor:pointer;}
+.form-textarea{resize:vertical;min-height:80px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.img-upload-area{border:2px dashed var(--border2);padding:32px;text-align:center;cursor:pointer;transition:border-color 0.2s,background 0.2s;background:var(--bg3);}
+.img-upload-area:hover{border-color:var(--accent);background:var(--glow);}
+.img-upload-area input{display:none;}
+.img-preview{max-width:100%;max-height:180px;object-fit:contain;display:none;margin:0 auto;}
+.img-upload-area.has-img .img-preview{display:block;}
+.img-upload-area.has-img .img-ph{display:none;}
+.img-ph .ph-i{font-size:2rem;opacity:0.3;margin-bottom:8px;}
+.img-ph p{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);}
+.img-pick-btn{display:inline-block;margin-top:12px;padding:6px 16px;border:1px solid var(--border2);font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all 0.2s;}
+.img-pick-btn:hover{color:var(--accent);border-color:var(--accent);}
+.link-rows{display:flex;flex-direction:column;gap:8px;}
+.link-row{display:flex;gap:8px;align-items:center;}
+.link-platform{width:120px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border2);color:var(--muted);padding:10px;font-family:'JetBrains Mono',monospace;font-size:0.68rem;outline:none;cursor:pointer;appearance:none;transition:border-color 0.2s;}
+.link-platform:focus{border-color:var(--accent);}
+.rm-link{width:36px;height:40px;flex-shrink:0;background:none;border:1px solid var(--border2);color:var(--muted);cursor:pointer;font-size:0.9rem;transition:all 0.2s;}
+.rm-link:hover{color:var(--text);border-color:var(--text);}
+.add-link-btn{width:100%;margin-top:6px;padding:8px;background:none;border:1px dashed var(--border2);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.add-link-btn:hover{color:var(--accent);border-color:var(--accent);}
+.modal-actions{display:flex;gap:12px;margin-top:32px;}
+.btn-primary{flex:1;padding:12px;background:var(--accent);color:var(--bg);border:none;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:0.1em;cursor:pointer;transition:background 0.2s;}
+.btn-primary:hover{background:#f0b030;}
+.btn-cancel{padding:12px 24px;background:none;border:1px solid var(--border2);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:0.7rem;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.btn-cancel:hover{color:var(--text);border-color:var(--text);}
+
+@media(max-width:768px){
+  header{padding:0 16px;}.count-badge{display:none;}
+  #hero{padding:60px 20px 48px;}#filters{padding:0 16px;}#main{padding:32px 20px 60px;}
+  .grid{grid-template-columns:1fr 1fr;}
+  .lb-wrap{flex-direction:column;max-height:95vh;}
+  .lb-info{width:100%;border-left:none;border-top:1px solid var(--border);padding:20px;}
+  .modal-box{padding:24px;}.form-row{grid-template-columns:1fr;}
+}
+@media(max-width:480px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ART<span>VAULT</span></div>
+  <div class="header-right">
+    <span class="count-badge" id="countBadge"></span>
+    <div class="lang-switcher" id="langSwitcher">
+      <button class="lang-btn" id="langBtn">
+        <span id="langFlag">🇺🇸</span>
+        <span id="langCode">EN</span>
+        <span class="lang-arrow" id="langArrow">▼</span>
+      </button>
+      <div class="lang-dropdown" id="langDropdown"></div>
+    </div>
+    <button class="add-btn" id="addBtn"></button>
+  </div>
+</header>
+
+<section id="hero">
+  <p class="hero-label" id="heroLabel"></p>
+  <h1 class="hero-title" id="heroTitle"></h1>
+  <p class="hero-sub" id="heroSub"></p>
+  <div class="hero-deco"><span></span><span></span><span></span><span></span><span></span></div>
+</section>
+
+<div id="filters">
+  <button class="filter-btn active" data-cat="all"></button>
+  <button class="filter-btn" data-cat="anime"></button>
+  <button class="filter-btn" data-cat="manga"></button>
+  <button class="filter-btn" data-cat="film"></button>
+  <button class="filter-btn" data-cat="comic"></button>
+  <button class="filter-btn" data-cat="game"></button>
+  <button class="filter-btn" data-cat="original"></button>
+  <button class="filter-btn" data-cat="other"></button>
+</div>
+
+<main id="main">
+  <div class="grid" id="artGrid"></div>
+</main>
+
+<div id="lightbox">
+  <div class="lb-wrap">
+    <button class="lb-close" id="lbClose">✕</button>
+    <div class="lb-img-side">
+      <button class="lb-nav lb-prev" id="lbPrev">←</button>
+      <img id="lbImg" src="" alt=""/>
+      <button class="lb-nav lb-next" id="lbNext">→</button>
+    </div>
+    <div class="lb-info" id="lbInfo"></div>
+  </div>
+</div>
+
+<div id="modal">
+  <div class="modal-box">
+    <h2 class="modal-title" id="modalTitle"></h2>
+    <div class="form-group">
+      <label class="form-label"><span id="lblImage"></span> <span class="req">*</span></label>
+      <div class="img-upload-area" id="imgUploadArea">
+        <input type="file" id="artFile" accept="image/*"/>
+        <div class="img-ph"><div class="ph-i">🎨</div><p id="phImage"></p></div>
+        <img class="img-preview" id="imgPreview" src="" alt=""/>
+        <span class="img-pick-btn" id="imgPickBtn"></span>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label"><span id="lblTitle"></span> <span class="req">*</span></label>
+        <input type="text" class="form-input" id="artTitle"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span id="lblArtist"></span> <span class="req">*</span></label>
+        <input type="text" class="form-input" id="artArtist"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label"><span id="lblCategory"></span> <span class="req">*</span></label>
+        <select class="form-select" id="artCategory"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span id="lblRef"></span></label>
+        <input type="text" class="form-input" id="artRef"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label"><span id="lblDesc"></span></label>
+      <textarea class="form-textarea" id="artDesc"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label"><span id="lblLinks"></span></label>
+      <div class="link-rows" id="linkRows"></div>
+      <button class="add-link-btn" id="addLinkBtn"></button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="btnCancel"></button>
+      <button class="btn-primary" id="btnSave"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── TRANSLATIONS ────────────────────────────────────────
+const LANGS = [
+  {code:'en',  flag:'🇺🇸', label:'EN',  native:'English'},
+  {code:'id',  flag:'🇮🇩', label:'ID',  native:'Indonesia'},
+  {code:'ja',  flag:'🇯🇵', label:'JA',  native:'日本語'},
+  {code:'zh',  flag:'🇨🇳', label:'ZH',  native:'中文'},
+  {code:'ko',  flag:'🇰🇷', label:'KO',  native:'한국어'},
+  {code:'fil', flag:'🇵🇭', label:'FIL', native:'Filipino'},
+  {code:'es',  flag:'🇪🇸', label:'ES',  native:'Español'},
+  {code:'hi',  flag:'🇮🇳', label:'HI',  native:'हिन्दी'},
+  {code:'la',  flag:'🏛️',  label:'LA',  native:'Latina'},
+];
+
+const T = {
+  en: {
+    heroLabel:'// Digital Art Gallery',
+    heroTitle:'Digital<br/><em>Art</em><br/>Collection',
+    heroSub:'A gallery of digital artwork from various artists — complete with references, profiles, and social links.',
+    cats:{all:'All',anime:'Anime',manga:'Manga',film:'Film',comic:'Comic',game:'Game',original:'Original',other:'Others'},
+    catLabels:{anime:'Anime',manga:'Manga',film:'Film',comic:'Comic',game:'Game',original:'Original',other:'Others'},
+    catOptions:{anime:'Anime',manga:'Manga',film:'Film',comic:'Comic / Superhero',game:'Game',original:'Original Character',other:'Others'},
+    addBtn:'+ Add Artwork',
+    hint:'↗ View Detail', noImg:'No Image',
+    emptyTitle:'No Artwork Yet', emptyDesc:'Add the first artwork in this category!',
+    lbWork:'// Artwork', lbRef:'// Reference', lbArtist:'// Artist', lbNoLink:'No links available',
+    modalTitle:'Add New <span>Artwork</span>',
+    lblImage:'Artwork Image', lblTitle:'Artwork Title', lblArtist:'Artist Name',
+    lblCategory:'Category', lblRef:'Reference Name', lblDesc:'Description', lblLinks:'Social Media / Portfolio Links',
+    phImage:'Click to select image', phTitle:'e.g. Nezuko Fanart', phArtist:'e.g. @username',
+    phRef:'e.g. Demon Slayer, One Piece…', phDesc:'Tell us about this artwork…', phUrl:'https://...',
+    pickFile:'Select File', changeFile:'Change Image',
+    addLink:'+ Add Another Link', btnCancel:'Cancel', btnSave:'SAVE ARTWORK',
+    errTitle:'Artwork title is required!', errArtist:'Artist name is required!',
+    count:(n)=> n + (n===1?' artwork':' artworks'),
+  },
+  id: {
+    heroLabel:'// Galeri Seni Digital',
+    heroTitle:'Koleksi<br/><em>Seni</em><br/>Digital',
+    heroSub:'Galeri karya seni digital dari berbagai artist — lengkap dengan referensi, profil, dan tautan sosial mereka.',
+    cats:{all:'Semua',anime:'Anime',manga:'Manga',film:'Film',comic:'Comic',game:'Game',original:'Original',other:'Lainnya'},
+    catLabels:{anime:'Anime',manga:'Manga',film:'Film',comic:'Comic',game:'Game',original:'Original',other:'Lainnya'},
+    catOptions:{anime:'Anime',manga:'Manga',film:'Film',comic:'Comic / Superhero',game:'Game',original:'Karakter Original',other:'Lainnya'},
+    addBtn:'+ Tambah Karya',
+    hint:'↗ Lihat Detail', noImg:'Tanpa Gambar',
+    emptyTitle:'Belum Ada Karya', emptyDesc:'Tambahkan karya pertama di kategori ini!',
+    lbWork:'// Karya', lbRef:'// Referensi', lbArtist:'// Artist', lbNoLink:'Tidak ada link',
+    modalTitle:'Tambah <span>Karya Baru</span>',
+    lblImage:'Gambar Karya', lblTitle:'Judul Karya', lblArtist:'Nama Artist',
+    lblCategory:'Kategori', lblRef:'Nama Referensi', lblDesc:'Deskripsi', lblLinks:'Link Sosial Media / Portfolio',
+    phImage:'Klik untuk pilih gambar', phTitle:'Contoh: Nezuko Fanart', phArtist:'Contoh: @username',
+    phRef:'Contoh: Demon Slayer, One Piece…', phDesc:'Ceritakan tentang karya ini…', phUrl:'https://...',
+    pickFile:'Pilih File', changeFile:'Ganti Gambar',
+    addLink:'+ Tambah Link', btnCancel:'Batal', btnSave:'SIMPAN KARYA',
+    errTitle:'Judul karya wajib diisi!', errArtist:'Nama artist wajib diisi!',
+    count:(n)=> n + ' karya',
+  },
+  ja: {
+    heroLabel:'// デジタルアートギャラリー',
+    heroTitle:'デジタル<br/><em>アート</em><br/>コレクション',
+    heroSub:'様々なアーティストによるデジタルアート作品集 — 参考資料・プロフィール・SNSリンク付き。',
+    cats:{all:'すべて',anime:'アニメ',manga:'漫画',film:'映画',comic:'コミック',game:'ゲーム',original:'オリジナル',other:'その他'},
+    catLabels:{anime:'アニメ',manga:'漫画',film:'映画',comic:'コミック',game:'ゲーム',original:'オリジナル',other:'その他'},
+    catOptions:{anime:'アニメ',manga:'漫画',film:'映画',comic:'コミック / ヒーロー',game:'ゲーム',original:'オリジナルキャラ',other:'その他'},
+    addBtn:'＋ 作品を追加',
+    hint:'↗ 詳細を見る', noImg:'画像なし',
+    emptyTitle:'作品がありません', emptyDesc:'このカテゴリに最初の作品を追加してください！',
+    lbWork:'// 作品', lbRef:'// 参考', lbArtist:'// アーティスト', lbNoLink:'リンクなし',
+    modalTitle:'作品を<span>追加する</span>',
+    lblImage:'作品画像', lblTitle:'タイトル', lblArtist:'アーティスト名',
+    lblCategory:'カテゴリ', lblRef:'参考作品', lblDesc:'説明', lblLinks:'SNS / ポートフォリオ',
+    phImage:'クリックして画像を選択', phTitle:'例：ねずこのファンアート', phArtist:'例：@username',
+    phRef:'例：鬼滅の刃、ワンピース…', phDesc:'この作品について…', phUrl:'https://...',
+    pickFile:'ファイル選択', changeFile:'画像を変更',
+    addLink:'＋ リンクを追加', btnCancel:'キャンセル', btnSave:'保　存',
+    errTitle:'タイトルは必須です！', errArtist:'アーティスト名は必須です！',
+    count:(n)=> n + '作品',
+  },
+  zh: {
+    heroLabel:'// 数字艺术画廊',
+    heroTitle:'数字<br/><em>艺术</em><br/>收藏馆',
+    heroSub:'来自各地艺术家的数字艺术作品集 — 含参考资料、艺术家简介及社交媒体链接。',
+    cats:{all:'全部',anime:'动漫',manga:'漫画',film:'电影',comic:'漫威',game:'游戏',original:'原创',other:'其他'},
+    catLabels:{anime:'动漫',manga:'漫画',film:'电影',comic:'漫威',game:'游戏',original:'原创',other:'其他'},
+    catOptions:{anime:'动漫',manga:'漫画',film:'电影',comic:'漫威 / 超级英雄',game:'游戏',original:'原创角色',other:'其他'},
+    addBtn:'＋ 添加作品',
+    hint:'↗ 查看详情', noImg:'无图片',
+    emptyTitle:'暂无作品', emptyDesc:'在此分类中添加第一件作品！',
+    lbWork:'// 作品', lbRef:'// 参考', lbArtist:'// 艺术家', lbNoLink:'无链接',
+    modalTitle:'添加<span>新作品</span>',
+    lblImage:'作品图片', lblTitle:'作品标题', lblArtist:'艺术家名称',
+    lblCategory:'分类', lblRef:'参考作品', lblDesc:'描述', lblLinks:'社交媒体 / 作品集链接',
+    phImage:'点击选择图片', phTitle:'例：小女孩同人画', phArtist:'例：@username',
+    phRef:'例：鬼灭之刃、海贼王…', phDesc:'介绍这件作品…', phUrl:'https://...',
+    pickFile:'选择文件', changeFile:'更换图片',
+    addLink:'＋ 添加链接', btnCancel:'取消', btnSave:'保存作品',
+    errTitle:'作品标题为必填项！', errArtist:'艺术家名称为必填项！',
+    count:(n)=> n + '件作品',
+  },
+  ko: {
+    heroLabel:'// 디지털 아트 갤러리',
+    heroTitle:'디지털<br/><em>아트</em><br/>컬렉션',
+    heroSub:'다양한 아티스트의 디지털 아트 작품 모음 — 레퍼런스, 프로필, SNS 링크 포함.',
+    cats:{all:'전체',anime:'애니메이션',manga:'만화',film:'영화',comic:'코믹',game:'게임',original:'오리지널',other:'기타'},
+    catLabels:{anime:'애니메이션',manga:'만화',film:'영화',comic:'코믹',game:'게임',original:'오리지널',other:'기타'},
+    catOptions:{anime:'애니메이션',manga:'만화',film:'영화',comic:'코믹 / 슈퍼히어로',game:'게임',original:'오리지널 캐릭터',other:'기타'},
+    addBtn:'＋ 작품 추가',
+    hint:'↗ 자세히 보기', noImg:'이미지 없음',
+    emptyTitle:'작품이 없습니다', emptyDesc:'이 카테고리에 첫 번째 작품을 추가하세요!',
+    lbWork:'// 작품', lbRef:'// 레퍼런스', lbArtist:'// 아티스트', lbNoLink:'링크 없음',
+    modalTitle:'작품<span> 추가하기</span>',
+    lblImage:'작품 이미지', lblTitle:'작품 제목', lblArtist:'아티스트 이름',
+    lblCategory:'카테고리', lblRef:'레퍼런스 이름', lblDesc:'설명', lblLinks:'소셜 미디어 / 포트폴리오',
+    phImage:'클릭하여 이미지 선택', phTitle:'예: 네즈코 팬아트', phArtist:'예: @username',
+    phRef:'예: 귀멸의 칼날, 원피스…', phDesc:'이 작품에 대해 알려주세요…', phUrl:'https://...',
+    pickFile:'파일 선택', changeFile:'이미지 변경',
+    addLink:'＋ 링크 추가', btnCancel:'취소', btnSave:'저장하기',
+    errTitle:'작품 제목은 필수입니다!', errArtist:'아티스트 이름은 필수입니다!',
+    count:(n)=> n + '개 작품',
+  },
+  fil: {
+    heroLabel:'// Digital Art Gallery',
+    heroTitle:'Koleksyon<br/><em>ng Sining</em><br/>Digital',
+    heroSub:"Koleksyon ng digital na sining mula sa iba't ibang artista — kasama ang mga sanggunian, profile, at social links.",
+    cats:{all:'Lahat',anime:'Anime',manga:'Manga',film:'Pelikula',comic:'Komiks',game:'Laro',original:'Original',other:'Iba pa'},
+    catLabels:{anime:'Anime',manga:'Manga',film:'Pelikula',comic:'Komiks',game:'Laro',original:'Original',other:'Iba pa'},
+    catOptions:{anime:'Anime',manga:'Manga',film:'Pelikula',comic:'Komiks / Superhero',game:'Laro',original:'Original na Karakter',other:'Iba pa'},
+    addBtn:'+ Magdagdag ng Obra',
+    hint:'↗ Tingnan ang Detalye', noImg:'Walang Larawan',
+    emptyTitle:'Walang Obra', emptyDesc:'Magdagdag ng unang obra sa kategoryang ito!',
+    lbWork:'// Obra', lbRef:'// Sanggunian', lbArtist:'// Artista', lbNoLink:'Walang link',
+    modalTitle:'Magdagdag ng <span>Bagong Obra</span>',
+    lblImage:'Larawan ng Obra', lblTitle:'Pamagat ng Obra', lblArtist:'Pangalan ng Artista',
+    lblCategory:'Kategorya', lblRef:'Pangalan ng Sanggunian', lblDesc:'Paglalarawan', lblLinks:'Social Media / Portfolio Links',
+    phImage:'I-click para pumili ng larawan', phTitle:'Hal: Nezuko Fanart', phArtist:'Hal: @username',
+    phRef:'Hal: Demon Slayer, One Piece…', phDesc:'Ikuwento ang obra…', phUrl:'https://...',
+    pickFile:'Pumili ng File', changeFile:'Palitan ang Larawan',
+    addLink:'+ Dagdagan ng Link', btnCancel:'Kanselahin', btnSave:'I-SAVE ANG OBRA',
+    errTitle:'Kailangan ang pamagat ng obra!', errArtist:'Kailangan ang pangalan ng artista!',
+    count:(n)=> n + ' obra',
+  },
+  es: {
+    heroLabel:'// Galería de Arte Digital',
+    heroTitle:'Colección<br/><em>de Arte</em><br/>Digital',
+    heroSub:'Colección de obras de arte digital de varios artistas — con referencias, perfiles y enlaces sociales.',
+    cats:{all:'Todo',anime:'Anime',manga:'Manga',film:'Película',comic:'Cómic',game:'Juego',original:'Original',other:'Otros'},
+    catLabels:{anime:'Anime',manga:'Manga',film:'Película',comic:'Cómic',game:'Juego',original:'Original',other:'Otros'},
+    catOptions:{anime:'Anime',manga:'Manga',film:'Película',comic:'Cómic / Superhéroe',game:'Juego',original:'Personaje Original',other:'Otros'},
+    addBtn:'+ Agregar Obra',
+    hint:'↗ Ver Detalle', noImg:'Sin Imagen',
+    emptyTitle:'Sin Obras', emptyDesc:'¡Agrega la primera obra en esta categoría!',
+    lbWork:'// Obra', lbRef:'// Referencia', lbArtist:'// Artista', lbNoLink:'Sin enlaces',
+    modalTitle:'Agregar <span>Nueva Obra</span>',
+    lblImage:'Imagen de la Obra', lblTitle:'Título de la Obra', lblArtist:'Nombre del Artista',
+    lblCategory:'Categoría', lblRef:'Nombre de Referencia', lblDesc:'Descripción', lblLinks:'Redes Sociales / Portfolio',
+    phImage:'Haz clic para seleccionar imagen', phTitle:'Ej: Nezuko Fanart', phArtist:'Ej: @username',
+    phRef:'Ej: Demon Slayer, One Piece…', phDesc:'Cuéntanos sobre esta obra…', phUrl:'https://...',
+    pickFile:'Seleccionar Archivo', changeFile:'Cambiar Imagen',
+    addLink:'+ Agregar Enlace', btnCancel:'Cancelar', btnSave:'GUARDAR OBRA',
+    errTitle:'El título es obligatorio!', errArtist:'El nombre del artista es obligatorio!',
+    count:(n)=> n + (n===1?' obra':' obras'),
+  },
+  hi: {
+    heroLabel:'// डिजिटल आर्ट गैलरी',
+    heroTitle:'डिजिटल<br/><em>कला</em><br/>संग्रह',
+    heroSub:'विभिन्न कलाकारों की डिजिटल कलाकृतियों का संग्रह — संदर्भ, प्रोफ़ाइल और सोशल लिंक सहित।',
+    cats:{all:'सभी',anime:'एनिमे',manga:'मांगा',film:'फ़िल्म',comic:'कॉमिक',game:'गेम',original:'ओरिजिनल',other:'अन्य'},
+    catLabels:{anime:'एनिमे',manga:'मांगा',film:'फ़िल्म',comic:'कॉमिक',game:'गेम',original:'ओरिजिनल',other:'अन्य'},
+    catOptions:{anime:'एनिमे',manga:'मांगा',film:'फ़िल्म',comic:'कॉमिक / सुपरहीरो',game:'गेम',original:'ओरिजिनल कैरेक्टर',other:'अन्य'},
+    addBtn:'+ कलाकृति जोड़ें',
+    hint:'↗ विवरण देखें', noImg:'कोई छवि नहीं',
+    emptyTitle:'कोई कलाकृति नहीं', emptyDesc:'इस श्रेणी में पहली कलाकृति जोड़ें!',
+    lbWork:'// कलाकृति', lbRef:'// संदर्भ', lbArtist:'// कलाकार', lbNoLink:'कोई लिंक नहीं',
+    modalTitle:'नई <span>कलाकृति जोड़ें</span>',
+    lblImage:'कलाकृति की छवि', lblTitle:'शीर्षक', lblArtist:'कलाकार का नाम',
+    lblCategory:'श्रेणी', lblRef:'संदर्भ का नाम', lblDesc:'विवरण', lblLinks:'सोशल मीडिया / पोर्टफोलियो',
+    phImage:'छवि चुनने के लिए क्लिक करें', phTitle:'उदा: नेज़ुको फ़ैनआर्ट', phArtist:'उदा: @username',
+    phRef:'उदा: डेमन स्लेयर, वन पीस…', phDesc:'इस कलाकृति के बारे में बताएं…', phUrl:'https://...',
+    pickFile:'फ़ाइल चुनें', changeFile:'छवि बदलें',
+    addLink:'+ लिंक जोड़ें', btnCancel:'रद्द करें', btnSave:'सहेजें',
+    errTitle:'शीर्षक आवश्यक है!', errArtist:'कलाकार का नाम आवश्यक है!',
+    count:(n)=> n + ' कलाकृतियाँ',
+  },
+  la: {
+    heroLabel:'// Pinacotheca Artis Digitalis',
+    heroTitle:'Collectio<br/><em>Artis</em><br/>Digitalis',
+    heroSub:'Collectio operum artis digitalis ab variis artificibus — cum fontibus, descriptionibus et nexibus socialibus.',
+    cats:{all:'Omnia',anime:'Anime',manga:'Manga',film:'Pellicula',comic:'Libellus',game:'Ludus',original:'Originale',other:'Alia'},
+    catLabels:{anime:'Anime',manga:'Manga',film:'Pellicula',comic:'Libellus',game:'Ludus',original:'Originale',other:'Alia'},
+    catOptions:{anime:'Anime',manga:'Manga',film:'Pellicula',comic:'Libellus / Heros',game:'Ludus',original:'Persona Originalis',other:'Alia'},
+    addBtn:'+ Opus Addere',
+    hint:'↗ Videre Opus', noImg:'Sine Imagine',
+    emptyTitle:'Nulla Opera', emptyDesc:'Primum opus in hac categoria adde!',
+    lbWork:'// Opus', lbRef:'// Fons', lbArtist:'// Artifex', lbNoLink:'Nulli nexus',
+    modalTitle:'Opus <span>Novum Addere</span>',
+    lblImage:'Imago Operis', lblTitle:'Titulus', lblArtist:'Nomen Artificis',
+    lblCategory:'Categoria', lblRef:'Nomen Fontis', lblDesc:'Descriptio', lblLinks:'Nexus Sociales',
+    phImage:'Preme ad imaginem eligendum', phTitle:'Ex: Nezuko Fanart', phArtist:'Ex: @username',
+    phRef:'Ex: Demon Slayer, One Piece…', phDesc:'Describe hoc opus…', phUrl:'https://...',
+    pickFile:'Eligere Fasciculum', changeFile:'Imaginem Mutare',
+    addLink:'+ Nexum Addere', btnCancel:'Cancellare', btnSave:'OPUS SERVARE',
+    errTitle:'Titulus necessarius est!', errArtist:'Nomen artificis necessarium est!',
+    count:(n)=> n + (n===1?' opus':' opera'),
+  },
+};
+
+const PLATFORMS = ['Instagram','Twitter/X','Facebook','DeviantArt','ArtStation','Pixiv','TikTok','YouTube','Lainnya'];
+const PICONS = {Instagram:'📸','Twitter/X':'🐦',Facebook:'👤',DeviantArt:'🎨',ArtStation:'🖌️',Pixiv:'✏️',TikTok:'🎵',YouTube:'▶️',Lainnya:'🔗'};
+const CAT_COLORS = {anime:'#a0c8ff',manga:'#a0ffb8',film:'#ffa0a0',comic:'#ffcc80',game:'#d4a0ff',original:'#80d4ff',other:'#7a7060'};
+const CAT_BORDERS = {anime:'rgba(160,200,255,0.3)',manga:'rgba(160,255,184,0.3)',film:'rgba(255,160,160,0.3)',comic:'rgba(255,204,128,0.3)',game:'rgba(212,160,255,0.3)',original:'rgba(128,212,255,0.3)',other:'#2a2720'};
+
+// ─── STATE ───────────────────────────────────────────────
+let lang = 'en';
+let activeFilter = 'all';
+let allArts = [];
+let filtered = [...allArts];
+let lbIdx = 0;
+let imgData = null;
+
+// ─── HELPERS ─────────────────────────────────────────────
+function tx(key) { return T[lang][key] || T['en'][key] || key; }
+
+// ─── LANGUAGE ────────────────────────────────────────────
+function buildLangDropdown() {
+  const dd = document.getElementById('langDropdown');
+  dd.innerHTML = LANGS.map(l =>
+    `<button class="lang-opt${l.code===lang?' active':''}" data-lang="${l.code}">
+      <span class="lang-opt-flag">${l.flag}</span>
+      <span class="lang-opt-name">${l.label}</span>
+      <span class="lang-opt-native">${l.native}</span>
+    </button>`
+  ).join('');
+  dd.querySelectorAll('.lang-opt').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      setLang(this.dataset.lang);
+    });
+  });
+}
+
+function setLang(code) {
+  lang = code;
+  const l = LANGS.find(x => x.code === code);
+  document.getElementById('langFlag').textContent = l.flag;
+  document.getElementById('langCode').textContent = l.label;
+  document.getElementById('langSwitcher').classList.remove('open');
+  buildLangDropdown();
+  applyLang();
+  renderGrid();
+}
+
+function applyLang() {
+  const l = T[lang];
+  // hero
+  document.getElementById('heroLabel').textContent = l.heroLabel;
+  document.getElementById('heroTitle').innerHTML = l.heroTitle;
+  document.getElementById('heroSub').textContent = l.heroSub;
+  // header
+  document.getElementById('addBtn').textContent = l.addBtn;
+  document.getElementById('countBadge').textContent = l.count(allArts.length);
+  // filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.textContent = l.cats[btn.dataset.cat] || btn.dataset.cat;
+  });
+  // modal labels & placeholders
+  document.getElementById('modalTitle').innerHTML = l.modalTitle;
+  document.getElementById('lblImage').textContent = l.lblImage;
+  document.getElementById('lblTitle').textContent = l.lblTitle;
+  document.getElementById('lblArtist').textContent = l.lblArtist;
+  document.getElementById('lblCategory').textContent = l.lblCategory;
+  document.getElementById('lblRef').textContent = l.lblRef;
+  document.getElementById('lblDesc').textContent = l.lblDesc;
+  document.getElementById('lblLinks').textContent = l.lblLinks;
+  document.getElementById('phImage').textContent = l.phImage;
+  document.getElementById('artTitle').placeholder = l.phTitle;
+  document.getElementById('artArtist').placeholder = l.phArtist;
+  document.getElementById('artRef').placeholder = l.phRef;
+  document.getElementById('artDesc').placeholder = l.phDesc;
+  document.getElementById('addLinkBtn').textContent = l.addLink;
+  document.getElementById('btnCancel').textContent = l.btnCancel;
+  document.getElementById('btnSave').textContent = l.btnSave;
+  document.getElementById('imgPickBtn').textContent = imgData ? l.changeFile : l.pickFile;
+  // category select
+  const sel = document.getElementById('artCategory');
+  const prevVal = sel.value;
+  sel.innerHTML = Object.entries(l.catOptions).map(([v,t]) => `<option value="${v}">${t}</option>`).join('');
+  sel.value = prevVal || 'anime';
+  // link row placeholders
+  document.querySelectorAll('.link-url').forEach(inp => inp.placeholder = l.phUrl);
+}
+
+// toggle dropdown
+document.getElementById('langBtn').addEventListener('click', function(e) {
+  e.stopPropagation();
+  document.getElementById('langSwitcher').classList.toggle('open');
+});
+document.addEventListener('click', function() {
+  document.getElementById('langSwitcher').classList.remove('open');
+});
+
+// ─── FILTERS ─────────────────────────────────────────────
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    activeFilter = this.dataset.cat;
+    renderGrid();
+  });
+});
+
+// ─── GRID ────────────────────────────────────────────────
+function renderGrid() {
+  filtered = activeFilter === 'all' ? allArts : allArts.filter(a => a.category === activeFilter);
+  const grid = document.getElementById('artGrid');
+  grid.innerHTML = '';
+  document.getElementById('countBadge').textContent = T[lang].count(allArts.length);
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="es-i">🎨</div><h3>${tx('emptyTitle')}</h3><p>${tx('emptyDesc')}</p></div>`;
+    return;
+  }
+  filtered.forEach((art, i) => {
+    const catLabel = (T[lang].catLabels||{})[art.category] || art.category;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.animationDelay = (i * 0.05) + 's';
+    card.innerHTML = `
+      <div class="card-thumb">
+        ${art.img
+          ? `<img class="card-img" src="${art.img}" alt="${art.title}" loading="lazy"/>`
+          : `<div class="card-noimg"><div class="ni">🎨</div><span>${tx('noImg')}</span></div>`}
+        <div class="card-overlay"><span class="card-hint">${tx('hint')}</span></div>
+        <span class="ref-badge ${art.category}">${catLabel}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${art.title}</div>
+        <div class="card-ref">${art.ref || '—'}</div>
+        <div class="card-divider"></div>
+        <div class="card-artist-row">
+          <span class="artist-name">${art.artist}</span>
+          <div class="artist-links">
+            ${(art.links||[]).slice(0,2).map(l=>`<span class="artist-link" data-url="${l.u}">${l.p.split('/')[0]}</span>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    card.querySelector('.card-thumb').addEventListener('click', () => openLightbox(i));
+    card.querySelector('.card-body').addEventListener('click', () => openLightbox(i));
+    card.querySelectorAll('.artist-link').forEach(a => {
+      a.addEventListener('click', e => { e.stopPropagation(); window.open(a.dataset.url, '_blank'); });
+    });
+    grid.appendChild(card);
+  });
+}
+
+// ─── LIGHTBOX ────────────────────────────────────────────
+function openLightbox(i) {
+  lbIdx = i;
+  renderLb();
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLb() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function renderLb() {
+  const art = filtered[lbIdx];
+  document.getElementById('lbImg').src = art.img || '';
+  const col = CAT_COLORS[art.category] || '#7a7060';
+  const brd = CAT_BORDERS[art.category] || '#2a2720';
+  const catLabel = (T[lang].catLabels||{})[art.category] || art.category;
+  document.getElementById('lbInfo').innerHTML = `
+    <div>
+      <p class="lb-sec">${tx('lbWork')}</p>
+      <h2 class="lb-title-text">${art.title}</h2>
+      ${art.desc ? `<p class="lb-desc-text">${art.desc}</p>` : ''}
+    </div>
+    <div>
+      <p class="lb-sec">${tx('lbRef')}</p>
+      <span class="lb-cat-tag" style="color:${col};border-color:${brd};">${catLabel}</span>
+      <p class="lb-ref-text">${art.ref || '—'}</p>
+    </div>
+    <div>
+      <p class="lb-sec">${tx('lbArtist')}</p>
+      <div class="lb-artist-block">
+        <div class="lb-artist-name">${art.artist}</div>
+        <div class="lb-links">
+          ${(art.links && art.links.length)
+            ? art.links.map(l => `<a class="lb-link" href="${l.u}" target="_blank" rel="noopener"><span>${PICONS[l.p]||'🔗'}</span><span>${l.p}</span><span style="margin-left:auto;opacity:0.4;font-size:0.6rem;">↗</span></a>`).join('')
+            : `<span style="font-size:0.82rem;color:var(--muted);">${tx('lbNoLink')}</span>`}
+        </div>
+      </div>
+    </div>
+    <p class="lb-counter">${lbIdx+1} / ${filtered.length}</p>`;
+}
+
+document.getElementById('lbClose').addEventListener('click', closeLb);
+document.getElementById('lbPrev').addEventListener('click', () => { lbIdx = (lbIdx - 1 + filtered.length) % filtered.length; renderLb(); });
+document.getElementById('lbNext').addEventListener('click', () => { lbIdx = (lbIdx + 1) % filtered.length; renderLb(); });
+document.getElementById('lightbox').addEventListener('click', e => { if (e.target === document.getElementById('lightbox')) closeLb(); });
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'ArrowLeft') { lbIdx = (lbIdx - 1 + filtered.length) % filtered.length; renderLb(); }
+  if (e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % filtered.length; renderLb(); }
+  if (e.key === 'Escape') closeLb();
+});
+
+// ─── MODAL ───────────────────────────────────────────────
+function makeLinkRow(removable) {
+  const row = document.createElement('div');
+  row.className = 'link-row';
+  row.innerHTML = `
+    <select class="link-platform">${PLATFORMS.map(p=>`<option>${p}</option>`).join('')}</select>
+    <input type="text" class="form-input link-url" placeholder="${T[lang].phUrl}"/>
+    ${removable ? `<button class="rm-link" onclick="this.parentElement.remove()">✕</button>` : ''}`;
+  return row;
+}
+
+function openModal() {
+  document.getElementById('linkRows').innerHTML = '';
+  document.getElementById('linkRows').appendChild(makeLinkRow(false));
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+  document.getElementById('artTitle').value = '';
+  document.getElementById('artArtist').value = '';
+  document.getElementById('artRef').value = '';
+  document.getElementById('artDesc').value = '';
+  document.getElementById('artFile').value = '';
+  document.getElementById('imgPreview').src = '';
+  document.getElementById('imgUploadArea').classList.remove('has-img');
+  imgData = null;
+  document.getElementById('imgPickBtn').textContent = T[lang].pickFile;
+}
+
+document.getElementById('addBtn').addEventListener('click', openModal);
+document.getElementById('btnCancel').addEventListener('click', closeModal);
+document.getElementById('modal').addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
+document.getElementById('addLinkBtn').addEventListener('click', () => {
+  document.getElementById('linkRows').appendChild(makeLinkRow(true));
+});
+
+document.getElementById('imgUploadArea').addEventListener('click', () => document.getElementById('artFile').click());
+document.getElementById('artFile').addEventListener('change', function() {
+  const file = this.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    imgData = ev.target.result;
+    document.getElementById('imgPreview').src = imgData;
+    document.getElementById('imgUploadArea').classList.add('has-img');
+    document.getElementById('imgPickBtn').textContent = T[lang].changeFile;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('btnSave').addEventListener('click', function() {
+  const title = document.getElementById('artTitle').value.trim();
+  const artist = document.getElementById('artArtist').value.trim();
+  if (!title) { alert(tx('errTitle')); return; }
+  if (!artist) { alert(tx('errArtist')); return; }
+  const links = [];
+  document.querySelectorAll('#linkRows .link-row').forEach(row => {
+    const p = row.querySelector('.link-platform').value;
+    const u = row.querySelector('.link-url').value.trim();
+    if (u) links.push({p, u});
+  });
+  allArts.unshift({
+    id: Date.now(), title, artist,
+    img: imgData || '',
+    category: document.getElementById('artCategory').value,
+    ref: document.getElementById('artRef').value.trim(),
+    desc: document.getElementById('artDesc').value.trim(),
+    links
+  });
+  closeModal();
+  renderGrid();
+});
+
+// ─── INIT ────────────────────────────────────────────────
+buildLangDropdown();
+applyLang();
+renderGrid();
+</script>
+</body>
+</html>
